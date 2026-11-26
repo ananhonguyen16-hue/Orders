@@ -23,6 +23,17 @@ jobs:
           mkdir -p android/app/src/main/java/vn/pos/app
           cp native/*.java android/app/src/main/java/vn/pos/app/
           npx cap sync android
+      - run: sudo apt-get install -y imagemagick
+      - run: |
+          if [ -f icon.png ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for p in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              n=${p%%:*}; s=${p##*:}
+              d=android/app/src/main/res/mipmap-$n
+              convert icon.png -resize ${s}x${s} -background none -gravity center -extent ${s}x${s} $d/ic_launcher.png
+              cp $d/ic_launcher.png $d/ic_launcher_round.png
+            done
+          fi
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
